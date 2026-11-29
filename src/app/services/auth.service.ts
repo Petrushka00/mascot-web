@@ -1,16 +1,19 @@
-import { Injectable, signal } from '@angular/core';
+import { Injectable, signal, inject } from '@angular/core';
+import { Router } from '@angular/router';
 
 @Injectable({
-  providedIn: 'root',
+  providedIn: 'root'
 })
 export class AuthService {
+  private router = inject(Router);
   isLoggedIn = signal<boolean>(true);
 
-  login() {
-    this.isLoggedIn.set(true);
-  }
+  toggleAuth(): void {
+    this.isLoggedIn.update((value) => !value);
+  };
 
-  logout() {
+  logout(): void {
     this.isLoggedIn.set(false);
+    this.router.navigate(['/']);
   }
 }

@@ -1,21 +1,11 @@
 <div class="settings-container">
-  <h1>Настройки аккаунта</h1>
-  <p class="subtitle">Эта страница защищена authGuard — её видят только авторизованные пользователи.</p>
+  <h1>Настройки системы</h1>
+  <p class="subtitle">Управление аккаунтом и параметрами безопасности</p>
 
-  <div class="settings-card">
-    <div class="form-group">
-      <label>Имя пользователя</label>
-      <input type="text" value="Администратор" placeholder="Введите имя" />
-    </div>
+  <nav style="display: flex; gap: 12px; margin-bottom: 24px; border-bottom: 1px solid var(--border-color); padding-bottom: 12px;">
+    <a routerLink="profile" routerLinkActive="active-tab" class="tab-link">Профиль</a>
+    <a routerLink="security" routerLinkActive="active-tab" class="tab-link">Безопасность</a>
+  </nav>
 
-    <div class="form-group">
-      <label>Email</label>
-      <input type="email" value="user@example.com" placeholder="Введите email" />
-    </div>
-
-    <div class="actions">
-      <button class="btn-save">Сохранить</button>
-      <button class="btn-logout" (click)="onLogout()">Выйти из аккаунта</button>
-    </div>
-  </div>
+  <router-outlet></router-outlet>
 </div>

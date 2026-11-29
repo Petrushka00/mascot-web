@@ -7,14 +7,28 @@ import { TeamsComponent } from './teams/teams.component';
 import { ProjectsComponent } from './projects/projects.component';
 import { EvaluateComponent } from './evaluate/evaluate.component';
 import { SettingsComponent } from './settings/settings.component';
+import { ProfileSettingsComponent} from './settings/profile-settings.component';
+import { SecurityComponent } from './security/security.component';
+import { NotFoundComponent } from './not-found/not-found.component';
 
 export const routes: Routes = [
   { path: '', pathMatch: 'full', component: DashboardComponent },
   { path: 'employees', component: EmployeesComponent },
-   { path: 'employees/:id', component: EmployeeDetailsComponent },
+  { path: 'employees/:id', component: EmployeeDetailsComponent },
   { path: 'teams', component: TeamsComponent },
   { path: 'projects', component: ProjectsComponent },
-  { path: 'evaluate', component: EvaluateComponent },
-  { path: 'settings', canActivate: [authGuard], component: SettingsComponent },
-  { path: '**', redirectTo: '' }
+  { path: 'evaluate',
+    loadComponent: () =>
+    import('./evaluate/evaluate.component').then((m) => m.EvaluateComponent), },
+  {
+    path: 'settings',
+    canActivate: [authGuard],
+    component: SettingsComponent,
+    children: [
+      { path: '', pathMatch: 'full', redirectTo: 'profile' },
+      { path: 'profile', component: ProfileSettingsComponent },
+      { path: 'security', component: SecurityComponent },
+    ]
+  },
+  { path: '**', component: NotFoundComponent }
 ];

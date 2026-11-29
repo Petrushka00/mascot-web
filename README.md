@@ -338,6 +338,47 @@ protected readonly projectService = inject(ProjectService);
 
 Добавление или удаление тестовых проектов внутри песочницы не влияет на основной список проектов в `ProjectsComponent` и аналитику в `DashboardComponent`.
 
+## Выполнено за 28-29.11.2026
+
+### 1. Маршрутизация и навигационное меню (`routerLink` и активное состояние)
+* В файле `src/app/app.config.ts` подключён `provideRouter(routes, withComponentInputBinding())`.
+* В `src/app/app.routes.ts` настроены маршруты для всех разделов приложения: `/`, `/employees`, `/employees/:id`, `/teams`, `/projects`, `/evaluate`, `/settings`.
+* В боковом меню (`src/app/sidebar/sidebar.component.html`) клиентская навигация без перезагрузки страницы реализована через директиву `routerLink`.
+* Подсветка текущего активного пункта меню выполнена с помощью `routerLinkActive="active"`. Для корневого маршрута `/` добавлено точное сопоставление `[routerLinkActiveOptions]="{ exact: true }"`, чтобы пункт «Обзор» не оставался активным на вложенных страницах.
+
+### 2. Динамический параметр пути и Query-параметры
+* **Динамический параметр пути (`/employees/:id`)**:
+  * В компоненте карточки сотрудника (`EmployeeCardComponent`) кнопка «Подробнее →» привязана к маршруту `[routerLink]="['/employees', employee().id]"`.
+  * Страница `EmployeeDetailsComponent` получает идентификатор напрямую из URL с помощью реактивного сигнала `input()` с преобразованием строки в число (`transform: (value) => Number(value ?? 0)`) и запрашивает данные сотрудника из `EmployeeService`.
+* **Query-параметры (`?department=...`)**:
+  * На странице `/employees` реализована панель быстрой фильтрации по отделам (`Разработка`, `Аналитика`, `Дизайн`, `Тестирование`, `Инфраструктура`) с использованием `[queryParams]="{ department: '...' }"`.
+  * `EmployeesComponent` считывает параметр `department` через `input<string>()` и через `computed()` объединяет фильтрацию по отделу из URL с локальным фильтром активности сотрудников (`onlyActive`).
+
+### 3. Вложенные маршруты (`children`) с общей оболочкой и собственным `<router-outlet>`
+* Раздел `/settings` (`SettingsComponent`) спроектирован как общая оболочка (Layout): он отображает заголовок раздела, локальную навигацию по вкладкам и собственный дочерний `<router-outlet>`.
+* В конфигурации маршрута `settings` определены дочерние маршруты `children`:
+  * `/settings/profile` (`ProfileSettingsComponent`) — управление данными учётной записи и кнопка выхода из системы.
+  * `/settings/security` (`SecurityComponent`) — форма смены пароля и переключатель двухфакторной аутентификации (2FA) на базе `signal()`.
+
+### 4. Редирект (`redirectTo`) и обработка неизвестных URL (`**`)
+* **Редирект**: при открытии базового пути `/settings` срабатывает правило `{ path: '', pathMatch: 'full', redirectTo: 'profile' }`, автоматически перенаправляющее пользователя на вкладку профиля (`/settings/profile`).
+* **Страница 404**: последним элементом массива `routes` установлен wildcard-маршрут `{ path: '**', component: NotFoundComponent }`. При вводе любого несуществующего адреса отображается центрированная карточка ошибки 404 с кнопкой возврата на главную страницу (`routerLink="/"`).
+
+### 5. Функциональный Route Guard (`CanActivateFn`)
+* В файле `src/app/guards/auth.guard.ts` реализован функциональный гард `authGuard: CanActivateFn`.
+* Гард использует функцию `inject()` для доступа к `AuthService` и `Router`.
+* Если `auth.isLoggedIn()` возвращает `true`, переход в защищённый раздел `/settings` (и все его дочерние маршруты) разрешается. Если `false` — гард прерывает навигацию и возвращает `router.createUrlTree(['/'])` для перенаправления на главную страницу.
+* **Интерактивная проверка в UI (`HeaderComponent`)**: в верхней панели приложения (`src/app/header/`) добавлена кнопка-переключатель (toggle) «Войти» / «Выйти», связанная с сигналом `AuthService.isLoggedIn()`. С её помощью можно в один клик менять статус авторизации прямо в браузере, проверять блокировку доступа к `/settings` в неавторизованном режиме и автоматический редирект на `/` при выходе из системы.
+
+### 6. Ленивая загрузка (`Lazy Loading`)
+* Раздел оценки персонала (`/evaluate`) подключён асинхронно через `loadComponent`:
+  ```typescript
+  {
+    path: 'evaluate',
+    loadComponent: () =>
+      import('./evaluate/evaluate.component').then((m) => m.EvaluateComponent),
+  }
+  ```
 
 ## Команды разработки (Development Guide)
 

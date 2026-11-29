@@ -1,0 +1,34 @@
+<div class="security-card">
+  <h3>Безопасность и доступ</h3>
+  <p class="subtitle">Настройки пароля и защиты учётной записи</p>
+
+  <div class="form-group">
+    <label>Текущий пароль</label>
+    <input type="password" placeholder="••••••••" />
+  </div>
+
+  <div class="form-group">
+    <label>Новый пароль</label>
+    <input type="password" placeholder="Минимум 8 символов" />
+  </div>
+
+  <div class="toggle-row">
+    <div>
+      <strong>Двухфакторная аутентификация (2FA)</strong>
+      <p class="hint">Дополнительная защита при входе в систему</p>
+    </div>
+    <button
+      type="button"
+      class="btn-toggle"
+      [class.enabled]="twoFactorEnabled()"
+      (click)="twoFactorEnabled.set(!twoFactorEnabled())">
+      {{ twoFactorEnabled() ? 'Включена' : 'Выключена' }}
+    </button>
+  </div>
+
+  <div class="actions">
+    <button type="button" class="btn-save" (click)="saveSecurity()">
+      Обновить настройки
+    </button>
+  </div>
+</div>

@@ -23,4 +23,8 @@
     <h1 class="title">MASCOT</h1>
     <p class="subtitle">Multi-Agent System for Corporate Orchestration of Talent</p>
   </div>
+  <button class ="auth-btn" (click)="authService.toggleAuth()">
+    {{ authService.isLoggedIn() ? 'Выйти (Доступ открыт)' : 'Войти (Доступ закрыт)' }}
+  </button>
+
 </div>

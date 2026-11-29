@@ -1,17 +1,11 @@
-import { Component, inject } from "@angular/core";
-import { AuthService } from "../services/auth.service";
+import { Component } from '@angular/core';
+import { RouterOutlet, RouterLink, RouterLinkActive } from '@angular/router';
 
-@Component ({
+@Component({
   selector: 'app-settings',
+  standalone: true,
+  imports: [RouterOutlet, RouterLink, RouterLinkActive],
   templateUrl: './settings.component.html',
-  styleUrl: './settings.component.css',
-  standalone: true
+  styleUrl: './settings.component.css'
 })
-
-export class SettingsComponent{
- authService = inject(AuthService);
-
-  onLogout() {
-    this.authService.logout();
-  }
-}
+export class SettingsComponent {}
