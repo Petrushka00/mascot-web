@@ -21,7 +21,8 @@
   gap: 10px;
 }
 
-.menu button {
+.menu-item,
+.menu-item button {
   width: 100%;
   background: none;
   border: 0;
@@ -32,13 +33,16 @@
   font: inherit;
   text-align: left;
   cursor: pointer;
+  text-decoration: none;
 }
 
+.menu-item:hover,
 .menu button:hover {
   background-color: var(--bg-card);
   color: var(--text-main);
 }
 
+.menu-item.active,
 .menu button.active {
   background-color: var(--accent-color);
   color: var(--text-main);

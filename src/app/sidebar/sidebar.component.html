@@ -1,41 +1,25 @@
 <nav class="sidebar">
   <div class="menu">
     <p class = "field first-field">РАБОЧЕЕ ПРОСТРАНСТВО</p>
-    <button (click)="selectPage('dashboard')"
-     [class.active]="activePage === 'dashboard'"
-     [disabled]="activePage === 'dashboard'"
-     class="menu-item">Обзор</button>
-
-    <button (click)="selectPage('employees')"
-     [class.active]="activePage === 'employees'"
-     [disabled]="activePage === 'employees'"
-     class = "menu-item">Сотрудники</button>
-
-    <button (click)="selectPage('teams')"
-     [class.active]="activePage === 'teams'"
-     [disabled]="activePage === 'teams'"
-     class ='menu-item'>Команды</button>
-
-    <button (click)="selectPage('projects')"
-     [class.active]="activePage === 'projects'"
-     [disabled]="activePage === 'projects'"
-     class ='menu-item'>Проекты</button>
+      <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" class="menu-item">
+        Обзор
+      </a>
+      <a routerLink="/employees" routerLinkActive="active" class="menu-item">Сотрудники</a>
+      <a routerLink="/teams" routerLinkActive="active" class="menu-item">Команды</a>
+      <a routerLink="/projects" routerLinkActive="active" class="menu-item">Проекты</a>
+      <a routerLink="/evaluate" routerLinkActive="active" class="menu-item">Оценка</a>
 
 
-    <button (click)="selectPage('evaluate')"
-     [class.active]="activePage === 'evaluate'"
-     [disabled]="activePage === 'evaluate'"
-     class ='menu-item'>Оценка</button>
 
      <p class = "field">СИСТЕМА</p>
 
-    <button>Аудит</button> <!-- Потом -->
+    <button class="menu-item">Аудит</button> <!-- Потом -->
 
-    <button>Интеграции</button>
+    <button class="menu-item">Интеграции</button>
 
-    <button>Настройки</button>
+    <a routerLink="/settings" routerLinkActive="active" class="menu-item">Настройки</a>
 
-    <button>Безопасность</button>
+    <button class="menu-item">Безопасность</button>
 
     <div class="field account">
       <img
@@ -49,4 +33,5 @@
         </div>
       </div>
   </div>
+
 </nav>

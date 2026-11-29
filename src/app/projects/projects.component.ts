@@ -1,13 +1,12 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { ProjectService } from '../services/project.service';
-import { ProjectSandboxComponent } from './project-sandbox.component';
+
 
 @Component({
   selector: 'app-projects',
   templateUrl: './projects.component.html',
   styleUrl: './projects.component.css',
   standalone: true,
-  imports: [ProjectSandboxComponent]
 })
 export class ProjectsComponent {
   protected readonly projectService = inject(ProjectService);

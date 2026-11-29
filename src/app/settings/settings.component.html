@@ -1,7 +1,21 @@
-<div class="team-card" style="max-width: 500px; margin: 20px auto;">
-  <h2 style="margin-bottom: 16px;">Создание нового проекта</h2>
-  <div class="search-bar" style="width: 100%; margin-bottom: 12px;">
-    <input type="text" #projectName placeholder="Название проекта..." style="padding-left: 12px;">
+<div class="settings-container">
+  <h1>Настройки аккаунта</h1>
+  <p class="subtitle">Эта страница защищена authGuard — её видят только авторизованные пользователи.</p>
+
+  <div class="settings-card">
+    <div class="form-group">
+      <label>Имя пользователя</label>
+      <input type="text" value="Администратор" placeholder="Введите имя" />
+    </div>
+
+    <div class="form-group">
+      <label>Email</label>
+      <input type="email" value="user@example.com" placeholder="Введите email" />
+    </div>
+
+    <div class="actions">
+      <button class="btn-save">Сохранить</button>
+      <button class="btn-logout" (click)="onLogout()">Выйти из аккаунта</button>
+    </div>
   </div>
-  <button class="btn-primary" (click)="0">Сохранить проект</button>
 </div>

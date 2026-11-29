@@ -1,27 +1,7 @@
 <app-header></app-header>
 <main>
   <div class="main-layout">
-    <app-sidebar
-      [activePage]="currentPage()"
-      (pageChanged)="navigateTo($event)">
-    </app-sidebar>
-   @switch (currentPage()) {
-      @case ('dashboard') {
-        <app-dashboard></app-dashboard>
-      }
-      @case ('employees') {
-        <app-employees></app-employees>
-      }
-      @case ('evaluate') {
-        <app-evaluate></app-evaluate>
-      }
-      @case('teams'){
-        <app-teams></app-teams>
-      }
-      @case('projects'){
-        <app-projects></app-projects>
-      }
-
-    }
+    <app-sidebar></app-sidebar>
+    <router-outlet></router-outlet>
   </div>
 </main>
