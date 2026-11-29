@@ -12,6 +12,15 @@
 
   <app-active-employees-filter [(checked)]="onlyActive">
   </app-active-employees-filter>
+  <div class="dept-filters">
+      <a routerLink="/employees" [queryParams]="{}" class="dept-chip" [class.active]="!department()">Все</a>
+      <a routerLink="/employees" [queryParams]="{ department: 'Разработка' }" class="dept-chip" [class.active]="department() === 'Разработка'">Разработка</a>
+      <a routerLink="/employees" [queryParams]="{ department: 'Аналитика' }" class="dept-chip" [class.active]="department() === 'Аналитика'">Аналитика</a>
+      <a routerLink="/employees" [queryParams]="{ department: 'Дизайн' }" class="dept-chip" [class.active]="department() === 'Дизайн'">Дизайн</a>
+      <a routerLink="/employees" [queryParams]="{ department: 'Тестирование' }" class="dept-chip" [class.active]="department() === 'Тестирование'">Тестирование</a>
+      <a routerLink="/employees" [queryParams]="{ department: 'Инфраструктура' }" class="dept-chip" [class.active]="department() === 'Инфраструктура'">Инфраструктура</a>
+  </div>
+
 
   <div class="employees-table-header">
     <span>ID</span>

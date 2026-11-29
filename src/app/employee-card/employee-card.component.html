@@ -34,7 +34,8 @@
       >
         Архивировать
       </button>
-      <button class="details-button">
+      <button class="details-button"
+        [routerLink]="['/employees', employee().id]">
         Подробнее
         <span>→</span>
       </button>
