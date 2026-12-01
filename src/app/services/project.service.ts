@@ -1,4 +1,5 @@
-import { Injectable, InjectionToken, computed, effect, inject, signal } from '@angular/core';
+import { Injectable, computed, effect, inject, signal } from '@angular/core';
+import { PROJECT_CONFIG, ProjectConfig } from '../configs/project.config';
 
 export interface Project {
   id: number;
@@ -6,17 +7,6 @@ export interface Project {
   status: 'active' | 'completed';
   budget: number;
 }
-
-
-export interface ProjectConfig {
-  maxProjects: number;
-  minBudget: number;
-}
-
-export const PROJECT_CONFIG = new InjectionToken<ProjectConfig>('PROJECT_CONFIG', {
-  providedIn: 'root',
-  factory: () => ({ maxProjects: 10, minBudget: 1000 })
-});
 
 
 @Injectable({
@@ -36,12 +26,16 @@ export class ProjectService {
   readonly projects = this._projects.asReadonly();
 
   // Computed-счётчики
-  readonly totalProjectsCount = computed(() => this._projects().length);
-  readonly totalActiveBudget = computed(() =>
-    this._projects()
-      .filter(p => p.status === 'active')
-      .reduce((total, p) => total + Number(p.budget), 0)
+  readonly activeProjects = computed(() =>
+  this.projects().filter(project => project.status === 'active')
   );
+
+  readonly totalProjectsCount = computed(() => this._projects().length);
+
+  readonly totalActiveBudget = computed(() =>
+  this.activeProjects().reduce((total, p) => total + Number(p.budget), 0)
+  );
+
 
   constructor() {
     effect(() => {
