@@ -109,8 +109,12 @@
   opacity: 0.8;
 }
 
+.delete-button{
+  color:#ef4444;
+}
+
 .archive-button {
-  color: #ef4444;
+  color: var(--accent-color);
 }
 
 .archive-button:disabled {

@@ -27,13 +27,17 @@
       <ng-content select="[card-extra]"></ng-content>
     </div>
     <div class="card-actions">
-      <button
-        class="archive-button"
-        (click)="archiveEmployee()"
-        [disabled]="employee().status === 'archived'"
-      >
-        Архивировать
+      <button class="delete-button" (click)="removeEmployee()">
+        Удалить
       </button>
+
+      <button class="archive-button" (click)="archiveEmployee()">
+        {{ employee().status === 'archived' ? 'Восстановить' : 'Архивировать' }}
+      </button>
+      <button class="archive-button" (click)="editEmployee()">
+        Редактировать
+      </button>
+
       <button class="details-button"
         [routerLink]="['/employees', employee().id]">
         Подробнее

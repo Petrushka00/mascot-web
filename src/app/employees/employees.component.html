@@ -4,42 +4,145 @@
       <h1>Сотрудники</h1>
       <p class="subtitle">Управление и оценка персонала</p>
     </div>
-    <div class="employees-count">
-      Всего сотрудников:
-      <strong>{{ totalEmployees() }}</strong>
+
+    <div style="display: flex; align-items: center; gap: 16px;">
+      <button
+        type="button"
+        class="dept-chip active"
+        style="cursor: pointer;"
+        (click)="openAddModal()">
+        + Добавить
+      </button>
+
+      <div class="employees-count">
+        Всего сотрудников:
+        <strong>{{ totalEmployees() }}</strong>
+      </div>
     </div>
   </div>
 
+  @if (mutationError(); as mutErr) {
+    <p style="color: #ff5252; margin-bottom: 12px;">{{ mutErr }}</p>
+  }
+
   <app-active-employees-filter [(checked)]="onlyActive">
   </app-active-employees-filter>
+
   <div class="dept-filters">
-      <a routerLink="/employees" [queryParams]="{}" class="dept-chip" [class.active]="!department()">Все</a>
-      <a routerLink="/employees" [queryParams]="{ department: 'Разработка' }" class="dept-chip" [class.active]="department() === 'Разработка'">Разработка</a>
-      <a routerLink="/employees" [queryParams]="{ department: 'Аналитика' }" class="dept-chip" [class.active]="department() === 'Аналитика'">Аналитика</a>
-      <a routerLink="/employees" [queryParams]="{ department: 'Дизайн' }" class="dept-chip" [class.active]="department() === 'Дизайн'">Дизайн</a>
-      <a routerLink="/employees" [queryParams]="{ department: 'Тестирование' }" class="dept-chip" [class.active]="department() === 'Тестирование'">Тестирование</a>
-      <a routerLink="/employees" [queryParams]="{ department: 'Инфраструктура' }" class="dept-chip" [class.active]="department() === 'Инфраструктура'">Инфраструктура</a>
+    <a routerLink="/employees" [queryParams]="{}" class="dept-chip" [class.active]="!department()">Все</a>
+    <a routerLink="/employees" [queryParams]="{ department: 'Разработка' }" class="dept-chip" [class.active]="department() === 'Разработка'">Разработка</a>
+    <a routerLink="/employees" [queryParams]="{ department: 'Аналитика' }" class="dept-chip" [class.active]="department() === 'Аналитика'">Аналитика</a>
+    <a routerLink="/employees" [queryParams]="{ department: 'Дизайн' }" class="dept-chip" [class.active]="department() === 'Дизайн'">Дизайн</a>
+    <a routerLink="/employees" [queryParams]="{ department: 'Тестирование' }" class="dept-chip" [class.active]="department() === 'Тестирование'">Тестирование</a>
+    <a routerLink="/employees" [queryParams]="{ department: 'Инфраструктура' }" class="dept-chip" [class.active]="department() === 'Инфраструктура'">Инфраструктура</a>
   </div>
 
+  @if (employeeService.loading()) {
+    <p class="subtitle" style="margin-top: 20px;">Загрузка списка сотрудников...</p>
+  } @else if (employeeService.error(); as loadErr) {
+    <div style="margin-top: 20px;">
+      <p style="color: #ff5252;">{{ loadErr }}</p>
+      <button type="button" class="dept-chip" (click)="employeeService.loadEmployees()">
+        Повторить попытку
+      </button>
+    </div>
+  } @else {
+    <div class="employees-table-header">
+      <span>ID</span>
+      <span>ФИО</span>
+      <span>Должность</span>
+      <span>Отдел</span>
+      <span>Статус</span>
+      <span style="text-align: right; padding-right: 15px;">Оценка</span>
+    </div>
 
-  <div class="employees-table-header">
-    <span>ID</span>
-    <span>ФИО</span>
-    <span>Должность</span>
-    <span>Отдел</span>
-    <span>Статус</span>
-    <span style="text-align: right; padding-right: 15px;">Оценка</span>
-  </div>
+    <div class="employees-grid">
+      @for (employee of visibleEmployees(); track employee.id) {
+        <div style="display: flex; align-items: center; gap: 8px;">
+          <div style="flex: 1;">
+            <app-employee-card
+              [employee]="employee"
+              (archive)="archiveEmployee($event)"
+              (remove)="deleteEmployee($event)"
+              (edit)="openEditModal($event)">
+              <span card-extra>Доп. информация</span>
 
-  <div class="employees-grid">
-    @for (employee of visibleEmployees(); track employee.id) {
-      <app-employee-card
-        [employee]="employee"
-        (archive)="archiveEmployee($event)">
-        <span card-extra>Доп. информация</span>
-      </app-employee-card>
-    } @empty {
-      <p class="subtitle">Сотрудники не найдены.</p>
-    }
-  </div>
+            </app-employee-card>
+          </div>
+        </div>
+      } @empty {
+        <p class="subtitle">Сотрудники не найдены.</p>
+      }
+    </div>
+  }
+    <!-- Модальное окно добавления сотрудника -->
+    @if (isModalOpen()) {
+    <div
+      (click)="closeModal()"
+      style="position: fixed; inset: 0; background: rgba(0, 0, 0, 0.65); display: flex; align-items: center; justify-content: center; z-index: 1000;">
+
+      <div
+        (click)="$event.stopPropagation()"
+        style="background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 12px; padding: 24px; width: 100%; max-width: 420px; color: var(--text-main);">
+
+        <h3 style="margin: 0 0 16px 0;">
+          {{ editingEmployeeId() ? 'Редактировать сотрудника' : 'Новый сотрудник' }}
+        </h3>
+
+        <form (ngSubmit)="submitEmployeeForm()" style="display: grid; gap: 14px;">
+          <label style="display: grid; gap: 6px; font-size: 13px; color: var(--text-muted);">
+            ФИО
+            <input
+              type="text"
+              name="name"
+              required
+              [(ngModel)]="formName"
+              placeholder="Иванов Иван Иванович"
+              style="padding: 10px 12px; border-radius: 8px; border: 1px solid var(--border-color); background: var(--bg-main, #121212); color: var(--text-main); outline: none;" />
+          </label>
+
+          <label style="display: grid; gap: 6px; font-size: 13px; color: var(--text-muted);">
+            Должность
+            <input
+              type="text"
+              name="position"
+              required
+              [(ngModel)]="formPosition"
+              placeholder="Frontend-разработчик"
+              style="padding: 10px 12px; border-radius: 8px; border: 1px solid var(--border-color); background: var(--bg-main, #121212); color: var(--text-main); outline: none;" />
+          </label>
+
+          <label style="display: grid; gap: 6px; font-size: 13px; color: var(--text-muted);">
+            Оценка (%)
+            <input
+              type="number"
+              name="evaluation"
+              min="0"
+              max="100"
+              required
+              [(ngModel)]="formEvaluation"
+              style="padding: 10px 12px; border-radius: 8px; border: 1px solid var(--border-color); background: var(--bg-main, #121212); color: var(--text-main); outline: none;" />
+          </label>
+
+          <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 8px;">
+            <button
+              type="button"
+              class="dept-chip"
+              style="cursor: pointer;"
+              (click)="closeModal()">
+              Отмена
+            </button>
+            <button
+              type="submit"
+              class="dept-chip active"
+              style="cursor: pointer;"
+              [disabled]="isSubmitting() || !formName.trim() || !formPosition.trim()">
+              {{ isSubmitting() ? 'Сохранение...' : 'Сохранить' }}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  }
+
 </div>

@@ -15,9 +15,19 @@ export class EmployeeCardComponent{
 
   employee = input.required<Employee>();
 
-  archive = output<number>();
+  archive = output<string>();
+  remove = output<string>();
+  edit = output<Employee>();
 
   archiveEmployee(){
     this.archive.emit(this.employee().id);
+  };
+
+   removeEmployee() {
+    this.remove.emit(this.employee().id);
+  }
+
+  editEmployee() {
+    this.edit.emit(this.employee());
   }
 }

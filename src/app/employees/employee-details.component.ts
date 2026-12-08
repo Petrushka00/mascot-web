@@ -1,4 +1,5 @@
-import { Component, input, computed, inject, numberAttribute } from '@angular/core'; // <-- добавлен numberAttribute
+import { Component, input, inject } from '@angular/core';
+import { rxResource } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { EmployeeService } from '../services/employees.service';
 
@@ -12,7 +13,16 @@ import { EmployeeService } from '../services/employees.service';
         ← Назад к списку сотрудников
       </a>
 
-      @if (employee(); as emp) {
+      @if (employeeResource.isLoading()) {
+        <div style="margin-top: 20px; background: var(--bg-card); padding: 24px; border-radius: 12px; border: 1px solid var(--border-color);">
+          <p>Загрузка данных сотрудника...</p>
+        </div>
+      } @else if (employeeResource.error()) {
+        <div style="margin-top: 20px; background: var(--bg-card); padding: 24px; border-radius: 12px; border: 1px solid var(--border-color);">
+          <h3>Сотрудник с ID #{{ id() }} не найден</h3>
+        </div>
+      } @else if (employeeResource.hasValue()) {
+        @let emp = employeeResource.value();
         <div style="margin-top: 20px; background: var(--bg-card); padding: 28px; border-radius: 12px; border: 1px solid var(--border-color);">
           <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 16px;">
             <div>
@@ -33,10 +43,6 @@ import { EmployeeService } from '../services/employees.service';
             </div>
           </div>
         </div>
-      } @else {
-        <div style="margin-top: 20px; background: var(--bg-card); padding: 24px; border-radius: 12px; border: 1px solid var(--border-color);">
-          <h3>Сотрудник с ID #{{ id() }} не найден</h3>
-        </div>
       }
     </div>
   `
@@ -44,7 +50,11 @@ import { EmployeeService } from '../services/employees.service';
 export class EmployeeDetailsComponent {
   private employeeService = inject(EmployeeService);
 
-  readonly id = input(0, { transform: numberAttribute });
+  readonly id = input<string>('');
 
-  readonly employee = computed(() => this.employeeService.getById(this.id()));
+  readonly employeeResource = rxResource({
+    params: () => this.id() || undefined,
+    stream: ({ params: id }) => this.employeeService.fetchById(id)
+  });
 }
+

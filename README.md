@@ -380,6 +380,42 @@ protected readonly projectService = inject(ProjectService);
   }
   ```
 
+  ## Выполнено за 08.12.2026
+
+### 1. Подключение тестового backend (`JSON Server`) и `HttpClient`
+* **Тестовый API**: в корень проекта добавлен файл `db.json` с коллекцией `employees` (идентификаторы `id` приведены к строковому типу в соответствии с `json-server@1.0.0-beta.3`). В `package.json` добавлен скрипт `"server": "json-server db.json --port 3000"`.
+* **Конфигурация `HttpClient`**: в `src/app/app.config.ts` в массив `providers` добавлен `provideHttpClient(withInterceptors([loggingInterceptor]))`.
+
+### 2. Функциональный HTTP Interceptor (`loggingInterceptor`)
+* В файле `src/app/interceptors/logging.interceptor.ts` реализован перехватчик `loggingInterceptor: HttpInterceptorFn`.
+* Перехватчик перехватывает все исходящие HTTP-запросы и входящие ответы, логируя в консоль браузера HTTP-метод (`GET`, `POST`, `PATCH`, `DELETE`), полный URL запроса (`req.urlWithParams`) и статус ответа (`event.status`).
+
+### 3. API-сервис и полный CRUD (`EmployeeService`)
+* Вся работа с `HttpClient` вынесена из компонентов в `src/app/services/employees.service.ts` (адрес API: `http://localhost:3000/employees`), модель `Employee` в `src/app/models/employee.model.ts` переведена на `id: string`.
+* Реализованы все операции CRUD с реактивным обновлением локального сигнала `employees = signal<Employee[]>([])`:
+  * **Получение списка (`GET /employees`)**: метод `loadEmployees()` загружает коллекцию с сервера и записывает её в сигнал `employees`.
+  * **Получение одного элемента (`GET /employees/:id`)**: метод `fetchById(id: string)` возвращает `Observable<Employee>` для загрузки детальной карточки по ID.
+  * **Создание (`POST /employees`)**: метод `createEmployee(dto: CreateEmployeeDto)` отправляет нового сотрудника на сервер и добавляет созданный объект в конец массива `employees` через `employees.update()`.
+  * **Редактирование (`PATCH /employees/:id`)**: метод `updateEmployee(id: string, changes: Partial<Employee>)` частично обновляет данные сотрудника на сервере и заменяет обновлённую запись в сигнале `employees`. Дополнительно реализован метод `toggleArchiveEmployee(id: string)` для переключения статуса `active` ↔ `archived`.
+  * **Удаление (`DELETE /employees/:id`)**: метод `deleteEmployee(id: string)` удаляет запись на сервере и отфильтровывает её из локального сигнала `employees`.
+
+### 4. Автозагрузка, обновление UI без перезагрузки и отписка (`EmployeesComponent` и `EmployeeCardComponent`)
+* **Автозагрузка при открытии**: в `src/app/employees/employees.component.ts` в хуке жизненного цикла `ngOnInit()` вызывается `this.employeeService.loadEmployees()`.
+* **UI для CRUD-операций**:
+  * В `EmployeesComponent` и `src/app/employees/employees.component.html` реализовано модальное окно (`isModalOpen`, `FormsModule` / `[(ngModel)]`) с полями ввода **ФИО**, **должности** и **оценки (%)**, которое работает в двух режимах: создание нового сотрудника (`openAddModal()`) и редактирование выбранного (`openEditModal(emp)`).
+  * В `src/app/employee-card/employee-card.component.ts` и `employee-card.component.html` добавлены выходные события `edit = output<Employee>()` и `remove = output<string>()`
+  * После успешного ответа от сервера интерфейс обновляется мгновенно без перезагрузки страницы (`F5`).
+* **Управление подписками**: в `EmployeesComponent` инжектирован `DestroyRef`, а все HTTP-подписки (`submitEmployeeForm`, `archiveEmployee`, `deleteEmployee`) завершаются через `.pipe(takeUntilDestroyed(this.destroyRef))` для предотвращения утечек памяти при уходе со страницы.
+
+### 5. Обработка состояний интерфейса, ошибок и `rxResource`
+* **4 состояния списка (`src/app/employees/employees.component.html`)**:
+  1. **Загрузка (`@if (employeeService.loading())`)** — отображает текст «Загрузка списка сотрудников...»; флаг `loading` гарантированно сбрасывается через оператор `finalize()` в сервисе.
+  2. **Ошибка загрузки (`@else if (employeeService.error())`)** — выводит сообщение об ошибке и кнопку «Повторить попытку» (`loadEmployees()`).
+  3. **Пустой список (`@empty`)** — отображает заглушку «Сотрудники не найдены.».
+  4. **Успешное отображение (`@for`)** — рендерит список карточек `<app-employee-card>`.
+* **Обработка ошибок мутаций и блокировка кнопки**: при ошибках `POST`, `PATCH` или `DELETE` в блоке `error:` устанавливается сигнал `mutationError`, который выводится пользователю над списком. На время выполнения запроса сохранения кнопка «Сохранить» блокируется через `[disabled]="isSubmitting()"`.
+* **Детальная страница через `rxResource` (`src/app/employees/employee-details.component.ts`)**: загрузка сотрудника на маршруте `/employees/:id` переведена на `rxResource()`, который автоматически вызывает `employeeService.fetchById(id)` при изменении параметра пути и отображает состояния `isLoading()`, `error()` (если ID не найден) и `hasValue()`.
+
 ## Команды разработки (Development Guide)
 
 Этот проект был сгенерирован с помощью [Angular CLI](https://github.com/angular/angular-cli). Ниже приведены основные команды для работы:
