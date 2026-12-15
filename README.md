@@ -416,6 +416,44 @@ protected readonly projectService = inject(ProjectService);
 * **Обработка ошибок мутаций и блокировка кнопки**: при ошибках `POST`, `PATCH` или `DELETE` в блоке `error:` устанавливается сигнал `mutationError`, который выводится пользователю над списком. На время выполнения запроса сохранения кнопка «Сохранить» блокируется через `[disabled]="isSubmitting()"`.
 * **Детальная страница через `rxResource` (`src/app/employees/employee-details.component.ts`)**: загрузка сотрудника на маршруте `/employees/:id` переведена на `rxResource()`, который автоматически вызывает `employeeService.fetchById(id)` при изменении параметра пути и отображает состояния `isLoading()`, `error()` (если ID не найден) и `hasValue()`.
 
+
+## Выполнено за 15.12.2026
+
+### 1. Маршрутизация и навигация для обеих страниц форм (`app.routes.ts`, `employees.component.html`, `employee-card.component.html`)
+* В файле `src/app/app.routes.ts` добавлены маршруты для создания и редактирования сотрудника обоими подходами (размещены строго выше динамического маршрута `employees/:id` для корректного сопоставления путей):
+  * `employees/reactive/new` и `employees/reactive/:id/edit` → `EmployeeReactiveFormComponent`.
+  * `employees/signal/new` и `employees/signal/:id/edit` → `EmployeeSignalFormComponent`.
+* В шапке списка сотрудников (`src/app/employees/employees.component.html`) добавлены кнопки-ссылки `+ Reactive Form` и `+ Signal Form` для быстрого перехода к созданию записи.
+* В карточке сотрудника (`src/app/employee-card/employee-card.component.html` и `.css`) добавлены ссылки `Ред. (Reactive)` и `Ред. (Signal)` для перехода к редактированию выбранной карточки, а стили `.card-actions a` унифицированы с кнопками действий.
+
+### 2. Первая страница формы — Reactive Forms (`src/app/employees/employee-reactive-form/`)
+* **Типизированная структура (`employee-reactive-form.ts`)**: создана строгая типизированная форма на базе `new FormGroup` и `new FormControl` с опцией `{ nonNullable: true }` для 5 полей разных типов:
+  * `name` (`<input type="text">`) — ФИО сотрудника.
+  * `position` (`<input type="text">`) — должность.
+  * `department` (`<select>`) — выбор отдела из списка (`Разработка`, `Аналитика`, `Дизайн`, `Тестирование`, `Инфраструктура`).
+  * `evaluation` (`<input type="number">`) — оценка эффективности (0–100).
+  * `isActive` (`<input type="checkbox">`) — статус активности (при сохранении преобразуется в `status: 'active' | 'archived'`).
+* **Валидация (`employee-reactive-form.ts` и `.html`)**:
+  * Подключены встроенные валидаторы `Validators.required`, `Validators.minLength(3)`, `Validators.minLength(2)`, `Validators.min(0)` и `Validators.max(100)`.
+  * Реализован собственный валидатор `fullNameValidator: ValidatorFn`, проверяющий наличие минимум двух слов через пробел (фамилия и имя).
+  * Сообщения об ошибках выводятся в шаблоне после потери фокуса (`touched`) или попытки отправки (`submitted()`).
+* **Загрузка, отправка и сброс**:
+  * При открытии маршрута `:id/edit` в `ngOnInit()` через `EmployeeService.fetchById(id)` (с отпиской через `takeUntilDestroyed`) загружаются актуальные данные сотрудника и заполняют форму (`form.reset(initialValues)`).
+  * При отправке (`onSubmit()`) данные передаются в `EmployeeService.createEmployee()` или `updateEmployee()`. На время запроса кнопки блокируются сигналом `isSubmitting()`, при ошибке API выводится сообщение `submitError()` без потери введённых данных, а кнопка «Сбросить» возвращает форму к исходным значениям (`onReset()`).
+
+### 3. Вторая страница формы — Signal Forms (`src/app/employees/employee-signal-form/`)
+* **Модель и дерево полей (`employee-signal-form.ts` и `.html`)**:
+  * Источником данных выступает `WritableSignal` (`model = signal<EmployeeFormModel>(...)`), на основе которого через `form(this.model, path => ...)` построено дерево полей `employeeForm` и привязано к шаблону директивой `[formField]` из `@angular/forms/signals`.
+  * Вёрстка (`employee-signal-form.html`) и стили (`employee-signal-form.css`) полностью идентичны странице на Reactive Forms.
+* **Схема валидации**:
+  * В callback-функции схемы зарегистрированы встроенные правила `required`, `minLength`, `min`, `max` и кастомное правило `validate(path.name, ...)` с проверкой наличия пробела между фамилией и именем.
+  * Состояние полей и вывод ошибок реализованы реактивно через сигналы `invalid()`, `touched()` и `errors()`.
+* **Отправка, предзаполнение и сброс**:
+  * При редактировании данные загружаются в `ngOnInit()` и применяются через `employeeForm().reset(...)`.
+  * Отправка выполняется через функцию `submit(this.employeeForm, async field => ...)` с вызовом `EmployeeService` через `firstValueFrom()`, автоматической блокировкой кнопок во время выполнения (`employeeForm().submitting()`) и сохранением введённых данных при сетевой ошибке (`submitError()`).
+
+
+
 ## Команды разработки (Development Guide)
 
 Этот проект был сгенерирован с помощью [Angular CLI](https://github.com/angular/angular-cli). Ниже приведены основные команды для работы:
