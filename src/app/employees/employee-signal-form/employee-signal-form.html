@@ -1,0 +1,101 @@
+<div class="form-page">
+  <a routerLink="/employees" class="back-link">← Назад к списку сотрудников</a>
+
+  <div class="form-card">
+    <div class="form-header">
+      <h2>{{ id() ? 'Редактирование сотрудника' : 'Новый сотрудник' }}</h2>
+      <span class="badge badge-signal">Signal Forms</span>
+    </div>
+
+    @if (isLoadingData()) {
+      <p class="muted-text">Загрузка данных сотрудника...</p>
+    } @else {
+      @if (submitError(); as err) {
+        <div class="alert-error">{{ err }}</div>
+      }
+
+      <form novalidate (submit)="onSubmit($event)" class="form-grid">
+        <!-- 1. ФИО (текст) -->
+        <div class="field-group">
+          <label>ФИО *</label>
+          @let nameField = employeeForm.name();
+          <input
+            type="text"
+            [formField]="employeeForm.name"
+            placeholder="Иванов Иван Иванович"
+            class="form-input"
+            [class.invalid]="nameField.invalid() && nameField.touched()" />
+
+          @if (nameField.invalid() && nameField.touched()) {
+            <span class="error-text">{{ nameField.errors()[0]?.message }}</span>
+          }
+        </div>
+
+        <!-- 2. Должность (текст) -->
+        <div class="field-group">
+          <label>Должность *</label>
+          @let posField = employeeForm.position();
+          <input
+            type="text"
+            [formField]="employeeForm.position"
+            placeholder="Frontend-разработчик"
+            class="form-input"
+            [class.invalid]="posField.invalid() && posField.touched()" />
+
+          @if (posField.invalid() && posField.touched()) {
+            <span class="error-text">{{ posField.errors()[0]?.message }}</span>
+          }
+        </div>
+
+        <!-- 3. Отдел (select) -->
+        <div class="field-group">
+          <label>Отдел *</label>
+          <select [formField]="employeeForm.department" class="form-input">
+            @for (dept of departments; track dept) {
+              <option [value]="dept">{{ dept }}</option>
+            }
+          </select>
+        </div>
+
+        <!-- 4. Оценка (number) -->
+        <div class="field-group">
+          <label>Оценка (0–100) *</label>
+          @let evalField = employeeForm.evaluation();
+          <input
+            type="number"
+            [formField]="employeeForm.evaluation"
+            class="form-input"
+            [class.invalid]="evalField.invalid() && evalField.touched()" />
+
+          @if (evalField.invalid() && evalField.touched()) {
+            <span class="error-text">{{ evalField.errors()[0]?.message }}</span>
+          }
+        </div>
+
+        <!-- 5. Статус активности (checkbox) -->
+        <label class="checkbox-label">
+          <input type="checkbox" [formField]="employeeForm.isActive" />
+          <span>Активный сотрудник (не в архиве)</span>
+        </label>
+
+        <!-- Кнопки -->
+        <div class="form-actions">
+          <button
+            type="button"
+            class="btn-secondary"
+            (click)="onReset()"
+            [disabled]="employeeForm().submitting()">
+            Сбросить
+          </button>
+
+          <button
+            type="submit"
+            class="btn-primary"
+            [disabled]="employeeForm().submitting()">
+            {{ employeeForm().submitting() ? 'Сохранение...' : 'Сохранить' }}
+          </button>
+        </div>
+      </form>
+    }
+  </div>
+</div>

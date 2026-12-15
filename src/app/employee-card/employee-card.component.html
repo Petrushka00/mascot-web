@@ -42,6 +42,14 @@
         Ред. (Reactive)
       </a>
 
+      <button
+        type="button"
+        class="archive-button"
+        [routerLink]="['/employees/signal', employee().id, 'edit']">
+        Ред. (Signal)
+      </button>
+
+
       <button class="details-button"
         [routerLink]="['/employees', employee().id]">
         Подробнее

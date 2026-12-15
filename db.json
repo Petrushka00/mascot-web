@@ -287,6 +287,14 @@
       "department": "Аналитика",
       "evaluation": 52,
       "status": "active"
+    },
+    {
+      "id": "8d5e",
+      "name": "Толстой Лев",
+      "position": "Бизнес-аналитик",
+      "department": "Аналитика",
+      "evaluation": 90,
+      "status": "active"
     }
   ]
 }

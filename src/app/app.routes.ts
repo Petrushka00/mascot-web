@@ -11,6 +11,7 @@ import { ProfileSettingsComponent} from './settings/profile-settings.component';
 import { SecurityComponent } from './security/security.component';
 import { NotFoundComponent } from './not-found/not-found.component';
 import { EmployeeReactiveFormComponent } from './employees/employee-reactive-form/employee-reactive-form';
+import { EmployeeSignalFormComponent } from './employees/employee-signal-form/employee-signal-form';
 
 export const routes: Routes = [
   { path: '', pathMatch: 'full', component: DashboardComponent },
@@ -18,6 +19,9 @@ export const routes: Routes = [
 
   { path: 'employees/reactive/new', component: EmployeeReactiveFormComponent },
   { path: 'employees/reactive/:id/edit', component: EmployeeReactiveFormComponent },
+
+  { path: 'employees/signal/new', component: EmployeeSignalFormComponent },
+  { path: 'employees/signal/:id/edit', component: EmployeeSignalFormComponent },
 
   { path: 'employees/:id', component: EmployeeDetailsComponent },
   { path: 'teams', component: TeamsComponent },
