@@ -4,9 +4,9 @@
       "id": "8",
       "name": "Лебедева Анна Александровна",
       "position": "HR-менеджер",
-      "department": "Управление персоналом",
+      "department": "Инфраструктура",
       "evaluation": 88,
-      "status": "archived"
+      "status": "active"
     },
     {
       "id": "9",
@@ -270,6 +270,22 @@
       "position": "Аналитик",
       "department": "Разработка",
       "evaluation": 80,
+      "status": "active"
+    },
+    {
+      "id": "baaf",
+      "name": "ppo",
+      "position": "HR-менеджер",
+      "evaluation": 80,
+      "department": "Разработка",
+      "status": "active"
+    },
+    {
+      "id": "8102",
+      "name": "Шуринов Глеб",
+      "position": "HR",
+      "department": "Аналитика",
+      "evaluation": 52,
       "status": "active"
     }
   ]

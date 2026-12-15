@@ -1,0 +1,114 @@
+<div class="form-page">
+  <a routerLink="/employees" class="back-link">← Назад к списку сотрудников</a>
+
+  <div class="form-card">
+    <div class="form-header">
+      <h2>{{ id() ? 'Редактирование сотрудника' : 'Новый сотрудник' }}</h2>
+      <span class="badge">Reactive Forms</span>
+    </div>
+
+    @if (isLoadingData()) {
+      <p class="muted-text">Загрузка данных сотрудника...</p>
+    } @else {
+      @if (submitError(); as err) {
+        <div class="alert-error">{{ err }}</div>
+      }
+
+      <form [formGroup]="form" (ngSubmit)="onSubmit()" class="form-grid">
+        <!-- 1. ФИО (текст) -->
+        <div class="field-group">
+          <label>ФИО *</label>
+          <input
+            type="text"
+            formControlName="name"
+            placeholder="Иванов Иван Иванович"
+            class="form-input" />
+
+          @let nameCtrl = form.controls.name;
+          @if (nameCtrl.invalid && (nameCtrl.touched || submitted())) {
+            <span class="error-text">
+              @if (nameCtrl.hasError('required')) {
+                Введите ФИО сотрудника
+              } @else if (nameCtrl.hasError('minlength')) {
+                Минимум 3 символа
+              } @else if (nameCtrl.hasError('fullName')) {
+                Укажите минимум фамилию и имя через пробел
+              }
+            </span>
+          }
+        </div>
+
+        <!-- 2. Должность (текст) -->
+        <div class="field-group">
+          <label>Должность *</label>
+          <input
+            type="text"
+            formControlName="position"
+            placeholder="Frontend-разработчик"
+            class="form-input" />
+
+          @let posCtrl = form.controls.position;
+          @if (posCtrl.invalid && (posCtrl.touched || submitted())) {
+            <span class="error-text">
+              {{ posCtrl.hasError('required') ? 'Введите должность' : 'Минимум 2 символа' }}
+            </span>
+          }
+        </div>
+
+        <!-- 3. Отдел (select) -->
+        <div class="field-group">
+          <label>Отдел *</label>
+          <select formControlName="department" class="form-input">
+            @for (dept of departments; track dept) {
+              <option [value]="dept">{{ dept }}</option>
+            }
+          </select>
+        </div>
+
+        <!-- 4. Оценка (number) -->
+        <div class="field-group">
+          <label>Оценка (0–100) *</label>
+          <input
+            type="number"
+            formControlName="evaluation"
+            class="form-input" />
+
+          @let evalCtrl = form.controls.evaluation;
+          @if (evalCtrl.invalid && (evalCtrl.touched || submitted())) {
+            <span class="error-text">
+              @if (evalCtrl.hasError('required')) {
+                Укажите оценку
+              } @else if (evalCtrl.hasError('min') || evalCtrl.hasError('max')) {
+                Оценка должна быть от 0 до 100
+              }
+            </span>
+          }
+        </div>
+
+        <!-- 5. Статус активности (checkbox) -->
+        <label class="checkbox-label">
+          <input type="checkbox" formControlName="isActive" />
+          <span>Активный сотрудник (не в архиве)</span>
+        </label>
+
+        <!-- Кнопки -->
+        <div class="form-actions">
+          <button
+            type="button"
+            class="btn-secondary"
+            (click)="onReset()"
+            [disabled]="isSubmitting()">
+            Сбросить
+          </button>
+
+          <button
+            type="submit"
+            class="btn-primary"
+            [disabled]="isSubmitting()">
+            {{ isSubmitting() ? 'Сохранение...' : 'Сохранить' }}
+          </button>
+        </div>
+      </form>
+    }
+  </div>
+</div>

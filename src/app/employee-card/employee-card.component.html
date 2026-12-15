@@ -38,6 +38,10 @@
         Редактировать
       </button>
 
+      <a class="archive-button" [routerLink]="['/employees/reactive', employee().id, 'edit']" style="text-decoration: none;">
+        Ред. (Reactive)
+      </a>
+
       <button class="details-button"
         [routerLink]="['/employees', employee().id]">
         Подробнее

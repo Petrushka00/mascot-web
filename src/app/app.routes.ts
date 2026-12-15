@@ -10,10 +10,15 @@ import { SettingsComponent } from './settings/settings.component';
 import { ProfileSettingsComponent} from './settings/profile-settings.component';
 import { SecurityComponent } from './security/security.component';
 import { NotFoundComponent } from './not-found/not-found.component';
+import { EmployeeReactiveFormComponent } from './employees/employee-reactive-form/employee-reactive-form';
 
 export const routes: Routes = [
   { path: '', pathMatch: 'full', component: DashboardComponent },
   { path: 'employees', component: EmployeesComponent },
+
+  { path: 'employees/reactive/new', component: EmployeeReactiveFormComponent },
+  { path: 'employees/reactive/:id/edit', component: EmployeeReactiveFormComponent },
+
   { path: 'employees/:id', component: EmployeeDetailsComponent },
   { path: 'teams', component: TeamsComponent },
   { path: 'projects', component: ProjectsComponent },
